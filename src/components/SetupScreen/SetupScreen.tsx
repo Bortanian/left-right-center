@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import type { CurrencyMode, GameConfig, GameResult } from '../../types';
 import { simulateGame } from '../../game/engine';
-import { unitLabel } from '../../utils/format';
 import styles from './SetupScreen.module.css';
 
 interface SetupScreenProps {
@@ -13,9 +12,13 @@ function generateId(): string {
 }
 
 function defaultName(index: number): string {
-  const defaults = ['Alice', 'Bob', 'Charlie', 'Dave', 'Eve', 'Frank', 'Grace', 'Hank'];
+  const defaults = ['Alice', 'Bob', 'Charlie', 'Dave', 'Eve', 'Frank', 'Grace', 'Hank', 'Ivy', 'Jake'];
   return defaults[index] ?? `Player ${index + 1}`;
 }
+
+const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+const CHIPS_OPTIONS = Array.from({ length: 25 }, (_, i) => i + 1); // 1–25
+const POT_OPTIONS = Array.from({ length: 26 }, (_, i) => i);       // 0–25
 
 export function SetupScreen({ onSimulate }: SetupScreenProps) {
   const [playerCount, setPlayerCount] = useState(4);
@@ -30,15 +33,12 @@ export function SetupScreen({ onSimulate }: SetupScreenProps) {
   const nameCacheRef = useRef<string[]>(Array.from({ length: 4 }, (_, i) => defaultName(i)));
 
   function handlePlayerCountChange(value: number) {
-    const clamped = Math.max(2, Math.min(10, value));
-    // Save current names into cache
     nameCacheRef.current = [...playerNames];
-    // Expand cache if needed
-    while (nameCacheRef.current.length < clamped) {
+    while (nameCacheRef.current.length < value) {
       nameCacheRef.current.push(defaultName(nameCacheRef.current.length));
     }
-    setPlayerCount(clamped);
-    setPlayerNames(nameCacheRef.current.slice(0, clamped));
+    setPlayerCount(value);
+    setPlayerNames(nameCacheRef.current.slice(0, value));
   }
 
   function handleNameChange(index: number, value: string) {
@@ -49,10 +49,7 @@ export function SetupScreen({ onSimulate }: SetupScreenProps) {
   }
 
   const isValid =
-    playerCount >= 2 &&
-    playerNames.slice(0, playerCount).every((n) => n.trim().length > 0) &&
-    chipsPerPlayer >= 1 &&
-    startingPot >= 0;
+    playerNames.slice(0, playerCount).every((n) => n.trim().length > 0);
 
   function handleSimulate() {
     setError(null);
@@ -73,108 +70,106 @@ export function SetupScreen({ onSimulate }: SetupScreenProps) {
     }
   }
 
-  const unit = unitLabel(currencyMode);
   const isUsd = currencyMode === 'usd';
+  const unitSymbol = isUsd ? '$' : '';
+  const unitSuffix = isUsd ? '' : ' chips';
 
   return (
     <div className={styles.container}>
       <h1 className={styles.title}>Left · Right · Center</h1>
-      <p className={styles.subtitle}>Configure your game and simulate!</p>
+      <p className={styles.subtitle}>Set up your game and simulate</p>
 
       <div className={styles.card}>
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Game Options</h2>
+        {/* Currency toggle */}
+        <div className={styles.toggleGroup}>
+          <button
+            type="button"
+            className={`${styles.toggleBtn} ${currencyMode === 'chips' ? styles.toggleActive : ''}`}
+            onClick={() => setCurrencyMode('chips')}
+          >
+            Chips
+          </button>
+          <button
+            type="button"
+            className={`${styles.toggleBtn} ${currencyMode === 'usd' ? styles.toggleActive : ''}`}
+            onClick={() => setCurrencyMode('usd')}
+          >
+            USD ($)
+          </button>
+        </div>
 
-          <div className={styles.row}>
-            <label className={styles.label} htmlFor="currency-mode">
-              Currency
+        {/* Three dropdowns in a row */}
+        <div className={styles.dropdownGrid}>
+          <div className={styles.field}>
+            <label className={styles.fieldLabel} htmlFor="player-count">
+              Players
             </label>
-            <div className={styles.toggle}>
-              <button
-                type="button"
-                className={`${styles.toggleBtn} ${currencyMode === 'chips' ? styles.toggleActive : ''}`}
-                onClick={() => setCurrencyMode('chips')}
-              >
-                Chips
-              </button>
-              <button
-                type="button"
-                className={`${styles.toggleBtn} ${currencyMode === 'usd' ? styles.toggleActive : ''}`}
-                onClick={() => setCurrencyMode('usd')}
-              >
-                USD ($)
-              </button>
-            </div>
-          </div>
-
-          <div className={styles.row}>
-            <label className={styles.label} htmlFor="chips-per-player">
-              {isUsd ? 'Starting dollars per player' : 'Starting chips per player'}
-            </label>
-            <input
-              id="chips-per-player"
-              className={styles.input}
-              type="number"
-              min={1}
-              max={100}
-              value={chipsPerPlayer}
-              onChange={(e) => setChipsPerPlayer(Math.max(1, parseInt(e.target.value, 10) || 1))}
-            />
-          </div>
-
-          <div className={styles.row}>
-            <label className={styles.label} htmlFor="starting-pot">
-              {isUsd ? 'Starting pot ($)' : 'Starting pot (chips)'}
-            </label>
-            <input
-              id="starting-pot"
-              className={styles.input}
-              type="number"
-              min={0}
-              max={1000}
-              value={startingPot}
-              onChange={(e) => setStartingPot(Math.max(0, parseInt(e.target.value, 10) || 0))}
-            />
-          </div>
-        </section>
-
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Players</h2>
-
-          <div className={styles.row}>
-            <label className={styles.label} htmlFor="player-count">
-              Number of players
-            </label>
-            <input
+            <select
               id="player-count"
-              className={styles.input}
-              type="number"
-              min={2}
-              max={10}
+              className={styles.select}
               value={playerCount}
-              onChange={(e) => handlePlayerCountChange(parseInt(e.target.value, 10) || 2)}
-            />
+              onChange={(e) => handlePlayerCountChange(Number(e.target.value))}
+            >
+              {PLAYER_COUNTS.map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </select>
           </div>
 
-          <div className={styles.playerGrid}>
-            {Array.from({ length: playerCount }, (_, i) => (
-              <div key={i} className={styles.playerRow}>
-                <span className={styles.playerIndex}>P{i + 1}</span>
-                <input
-                  className={`${styles.input} ${styles.nameInput}`}
-                  type="text"
-                  placeholder={`Player ${i + 1} name`}
-                  value={playerNames[i] ?? ''}
-                  onChange={(e) => handleNameChange(i, e.target.value)}
-                  maxLength={24}
-                />
-                <span className={styles.startingAmount}>
-                  {isUsd ? `$${chipsPerPlayer}` : `${chipsPerPlayer} ${unit.toLowerCase()}`}
-                </span>
-              </div>
-            ))}
+          <div className={styles.field}>
+            <label className={styles.fieldLabel} htmlFor="chips-per-player">
+              {isUsd ? 'Dollars' : 'Chips'} each
+            </label>
+            <select
+              id="chips-per-player"
+              className={styles.select}
+              value={chipsPerPlayer}
+              onChange={(e) => setChipsPerPlayer(Number(e.target.value))}
+            >
+              {CHIPS_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {unitSymbol}{n}{unitSuffix}
+                </option>
+              ))}
+            </select>
           </div>
-        </section>
+
+          <div className={styles.field}>
+            <label className={styles.fieldLabel} htmlFor="starting-pot">
+              Start pot
+            </label>
+            <select
+              id="starting-pot"
+              className={styles.select}
+              value={startingPot}
+              onChange={(e) => setStartingPot(Number(e.target.value))}
+            >
+              {POT_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {unitSymbol}{n}{unitSuffix}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Player name inputs */}
+        <div className={styles.playerGrid}>
+          {Array.from({ length: playerCount }, (_, i) => (
+            <div key={i} className={styles.playerRow}>
+              <span className={styles.playerIndex}>{i + 1}</span>
+              <input
+                className={styles.nameInput}
+                type="text"
+                placeholder={`Player ${i + 1}`}
+                value={playerNames[i] ?? ''}
+                onChange={(e) => handleNameChange(i, e.target.value)}
+                maxLength={24}
+                autoComplete="off"
+              />
+            </div>
+          ))}
+        </div>
 
         {error && <p className={styles.error}>{error}</p>}
 
