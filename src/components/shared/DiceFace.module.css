@@ -1,0 +1,30 @@
+.face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.face_L {
+  background: #2563eb;
+}
+
+.face_R {
+  background: #ea580c;
+}
+
+.face_C {
+  background: #dc2626;
+}
+
+.face_dot {
+  background: #6b7280;
+  font-size: 1.4rem;
+  line-height: 1;
+}
