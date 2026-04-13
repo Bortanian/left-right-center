@@ -30,10 +30,16 @@ function TurnRow({
         onClick={() => setLocalExpanded((v) => !v)}
         aria-expanded={expanded}
       >
-        <span className={styles.turnNumber}>Turn {entry.turnNumber}</span>
-        <span className={styles.turnPlayer}>{entry.playerName}</span>
+        {/* Top line: turn number + player name + chevron */}
+        <div className={styles.turnHeaderTop}>
+          <span className={styles.turnNumber}>Turn {entry.turnNumber}</span>
+          <span className={styles.turnPlayer}>{entry.playerName}</span>
+          <span className={styles.expandIcon}>{expanded ? '▲' : '▼'}</span>
+        </div>
+
+        {/* Second line: dice or skip note */}
         {skipped ? (
-          <span className={styles.turnSkipBadge}>skipped</span>
+          <span className={styles.turnSkipBadge}>no chips — skipped</span>
         ) : (
           <span className={styles.diceRow}>
             {entry.rolls.map((r, i) => (
@@ -41,7 +47,6 @@ function TurnRow({
             ))}
           </span>
         )}
-        <span className={styles.expandIcon}>{expanded ? '▲' : '▼'}</span>
       </button>
 
       {expanded && (
