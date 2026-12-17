@@ -12,14 +12,14 @@ interface TurnLogProps {
 function TurnRow({
   entry,
   currencyMode,
-  forceExpanded,
+  expanded,
+  onToggle,
 }: {
   entry: TurnEntry;
   currencyMode: CurrencyMode;
-  forceExpanded: boolean;
+  expanded: boolean;
+  onToggle: (turnNumber: number) => void;
 }) {
-  const [localExpanded, setLocalExpanded] = useState(false);
-  const expanded = forceExpanded || localExpanded;
   const skipped = entry.diceCount === 0;
 
   return (
@@ -27,7 +27,7 @@ function TurnRow({
       <button
         type="button"
         className={styles.turnHeader}
-        onClick={() => setLocalExpanded((v) => !v)}
+        onClick={() => onToggle(entry.turnNumber)}
         aria-expanded={expanded}
       >
         {/* Top line: turn number + player name + chevron */}
@@ -91,9 +91,24 @@ function TurnRow({
 }
 
 export function TurnLog({ turns, currencyMode }: TurnLogProps) {
-  const [allExpanded, setAllExpanded] = useState(false);
+  const [expandedTurns, setExpandedTurns] = useState<ReadonlySet<number>>(() => new Set());
 
   if (turns.length === 0) return null;
+
+  const allExpanded = expandedTurns.size === turns.length;
+
+  function toggleTurn(turnNumber: number) {
+    setExpandedTurns((prev) => {
+      const next = new Set(prev);
+      if (next.has(turnNumber)) next.delete(turnNumber);
+      else next.add(turnNumber);
+      return next;
+    });
+  }
+
+  function toggleAll() {
+    setExpandedTurns(allExpanded ? new Set() : new Set(turns.map((t) => t.turnNumber)));
+  }
 
   return (
     <div className={styles.container}>
@@ -102,7 +117,7 @@ export function TurnLog({ turns, currencyMode }: TurnLogProps) {
         <button
           type="button"
           className={styles.expandAllBtn}
-          onClick={() => setAllExpanded((v) => !v)}
+          onClick={toggleAll}
         >
           {allExpanded ? 'Collapse all' : 'Expand all'}
         </button>
@@ -113,7 +128,8 @@ export function TurnLog({ turns, currencyMode }: TurnLogProps) {
             key={entry.turnNumber}
             entry={entry}
             currencyMode={currencyMode}
-            forceExpanded={allExpanded}
+            expanded={expandedTurns.has(entry.turnNumber)}
+            onToggle={toggleTurn}
           />
         ))}
       </div>

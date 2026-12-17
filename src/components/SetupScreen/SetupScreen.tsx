@@ -7,8 +7,13 @@ interface SetupScreenProps {
   onSimulate: (result: GameResult) => void;
 }
 
+// crypto.randomUUID() only exists in secure contexts (HTTPS / localhost), so it
+// throws when the dev server is opened on a phone over a LAN IP. IDs only need
+// to be unique within one game, so a counter is enough.
+let nextId = 0;
 function generateId(): string {
-  return crypto.randomUUID();
+  nextId += 1;
+  return `player-${nextId}`;
 }
 
 function defaultName(index: number): string {

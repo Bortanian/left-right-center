@@ -1,5 +1,6 @@
 import type { GameConfig, GameResult, GameSnapshot, PlayerState, TurnEntry } from '../types';
 import { rollDice } from './dice';
+import { formatAmount } from '../utils/format';
 
 const MAX_TURNS = 10_000;
 
@@ -24,7 +25,7 @@ export function simulateGame(
 ): GameResult {
   const { players: playerConfigs, chipsPerPlayer, startingPot, currencyMode } = config;
   const n = playerConfigs.length;
-  const unit = currencyMode === 'usd' ? '$' : 'chip';
+  const one = formatAmount(1, currencyMode);
 
   const players: PlayerState[] = playerConfigs.map((p) => ({
     id: p.id,
@@ -60,22 +61,18 @@ export function simulateGame(
           const leftPlayer = players[leftOf(currentIndex, n)];
           active.chips -= 1;
           leftPlayer.chips += 1;
-          const amt = currencyMode === 'usd' ? '$1' : `1 ${unit}`;
-          description = `L → passed ${amt} to ${leftPlayer.name}`;
+          description = `L → passed ${one} to ${leftPlayer.name}`;
         } else if (face === 'R') {
           const rightPlayer = players[rightOf(currentIndex, n)];
           active.chips -= 1;
           rightPlayer.chips += 1;
-          const amt = currencyMode === 'usd' ? '$1' : `1 ${unit}`;
-          description = `R → passed ${amt} to ${rightPlayer.name}`;
+          description = `R → passed ${one} to ${rightPlayer.name}`;
         } else if (face === 'C') {
           active.chips -= 1;
           pot += 1;
-          const amt = currencyMode === 'usd' ? '$1' : `1 ${unit}`;
-          description = `C → put ${amt} in the pot`;
+          description = `C → put ${one} in the pot`;
         } else {
-          const kept = currencyMode === 'usd' ? '$1' : `1 ${unit}`;
-          description = `· → kept ${kept}`;
+          description = `· → kept ${one}`;
         }
 
         return { face, description };
