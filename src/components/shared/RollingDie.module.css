@@ -1,0 +1,48 @@
+.die {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* Duration must match ROLL_DURATION_MS in RollingDie.tsx */
+.rolling {
+  animation: tumble 600ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+.landed {
+  animation: land 180ms ease-out;
+}
+
+@keyframes tumble {
+  0% {
+    transform: translateY(-14px) rotate(-200deg) scale(0.7);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(2px) rotate(20deg) scale(1);
+  }
+  80% {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+
+@keyframes land {
+  0% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rolling,
+  .landed {
+    animation: none;
+  }
+}
