@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import type { CurrencyMode, TurnEntry } from '../../types';
 import { DiceFace } from '../shared/DiceFace';
+import { RollingDie, ROLL_DURATION_MS } from '../shared/RollingDie';
 import { formatAmount, formatPot } from '../../utils/format';
 import styles from './TurnLog.module.css';
+
+const ROLL_STAGGER_MS = 150;
 
 interface TurnLogProps {
   turns: TurnEntry[];
@@ -13,11 +16,13 @@ function TurnRow({
   entry,
   currencyMode,
   expanded,
+  animate,
   onToggle,
 }: {
   entry: TurnEntry;
   currencyMode: CurrencyMode;
   expanded: boolean;
+  animate: boolean;
   onToggle: (turnNumber: number) => void;
 }) {
   const skipped = entry.diceCount === 0;
@@ -53,12 +58,24 @@ function TurnRow({
         <div className={styles.turnBody}>
           {!skipped && (
             <div className={styles.rollList}>
-              {entry.rolls.map((r, i) => (
-                <div key={i} className={styles.rollItem}>
-                  <DiceFace face={r.face} />
-                  <span className={styles.rollDesc}>{r.description}</span>
-                </div>
-              ))}
+              {entry.rolls.map((r, i) => {
+                const delayMs = i * ROLL_STAGGER_MS;
+                return (
+                  <div key={i} className={styles.rollItem}>
+                    {animate ? (
+                      <RollingDie face={r.face} delayMs={delayMs} />
+                    ) : (
+                      <DiceFace face={r.face} />
+                    )}
+                    <span
+                      className={`${styles.rollDesc} ${animate ? styles.rollDescReveal : ''}`}
+                      style={animate ? { animationDelay: `${delayMs + ROLL_DURATION_MS}ms` } : undefined}
+                    >
+                      {r.description}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           )}
 
@@ -92,12 +109,16 @@ function TurnRow({
 
 export function TurnLog({ turns, currencyMode }: TurnLogProps) {
   const [expandedTurns, setExpandedTurns] = useState<ReadonlySet<number>>(() => new Set());
+  // The turn most recently opened on its own; only it plays the dice animation,
+  // so "Expand all" doesn't set off every turn at once.
+  const [rollingTurn, setRollingTurn] = useState<number | null>(null);
 
   if (turns.length === 0) return null;
 
   const allExpanded = expandedTurns.size === turns.length;
 
   function toggleTurn(turnNumber: number) {
+    setRollingTurn(expandedTurns.has(turnNumber) ? null : turnNumber);
     setExpandedTurns((prev) => {
       const next = new Set(prev);
       if (next.has(turnNumber)) next.delete(turnNumber);
@@ -107,6 +128,7 @@ export function TurnLog({ turns, currencyMode }: TurnLogProps) {
   }
 
   function toggleAll() {
+    setRollingTurn(null);
     setExpandedTurns(allExpanded ? new Set() : new Set(turns.map((t) => t.turnNumber)));
   }
 
@@ -129,6 +151,7 @@ export function TurnLog({ turns, currencyMode }: TurnLogProps) {
             entry={entry}
             currencyMode={currencyMode}
             expanded={expandedTurns.has(entry.turnNumber)}
+            animate={rollingTurn === entry.turnNumber}
             onToggle={toggleTurn}
           />
         ))}
