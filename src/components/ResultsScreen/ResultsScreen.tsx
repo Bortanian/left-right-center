@@ -28,6 +28,10 @@ export function ResultsScreen({ result, onReset }: ResultsScreenProps) {
         </div>
       </div>
 
+      <button type="button" className={styles.resetBtn} onClick={onReset}>
+        Play Again
+      </button>
+
       <div className={styles.card}>
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Final Standings</h2>
@@ -76,10 +80,6 @@ export function ResultsScreen({ result, onReset }: ResultsScreenProps) {
           <TurnLog turns={turns} currencyMode={currencyMode} />
         </section>
       </div>
-
-      <button type="button" className={styles.resetBtn} onClick={onReset}>
-        Play Again
-      </button>
     </div>
   );
 }
