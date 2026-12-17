@@ -1,73 +1,43 @@
-# React + TypeScript + Vite
+# Left · Right · Center
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A mobile-friendly simulator for the dice game Left-Right-Center. Choose the
+players, starting chips (or dollars) and an optional starting pot, and the app
+plays a full game instantly, then shows the winner, final standings, and an
+expandable turn-by-turn log.
 
-Currently, two official plugins are available:
+## Rules as simulated
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Each player starts with the same number of chips.
+- On your turn, roll one die per chip you hold, up to three. The die has
+  faces **L**, **R**, **C** and three dots.
+  - **L**: pass a chip to the player on your left.
+  - **R**: pass a chip to the player on your right.
+  - **C**: put a chip in the center pot.
+  - **·**: keep the chip.
+- A player with no chips skips their turn but stays in the game and can still
+  receive chips.
+- When only one player has chips left, they win the center pot.
 
-## React Compiler
+## Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm install
+npm run dev       # start the dev server (add -- --host to open it on a phone)
+npm test          # run the engine tests (Vitest)
+npm run lint      # ESLint
+npm run build     # type-check and build to dist/
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Project layout
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Path | What it does |
+|---|---|
+| `src/game/dice.ts` | The LRC die; accepts an injectable RNG |
+| `src/game/engine.ts` | `simulateGame()` runs a full game and records a snapshot after every turn |
+| `src/game/engine.test.ts` | Engine tests with scripted and seeded dice |
+| `src/components/SetupScreen/` | Game settings and player names |
+| `src/components/ResultsScreen/` | Winner, standings, stats |
+| `src/components/TurnLog/` | Expandable turn-by-turn log |
+| `src/utils/format.ts` | Chip / dollar formatting |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Built with React, TypeScript and Vite.
