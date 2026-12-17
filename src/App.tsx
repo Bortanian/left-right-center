@@ -13,10 +13,12 @@ export default function App() {
   function handleSimulate(r: GameResult) {
     setResult(r);
     setScreen('results');
+    window.scrollTo(0, 0);
   }
 
   function handleReset() {
     setScreen('setup');
+    window.scrollTo(0, 0);
   }
 
   return (
